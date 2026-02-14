@@ -21,6 +21,7 @@ fi
 
 godot_branch=$1
 base_distro=$2
+podman_args=$3
 img_version=$godot_branch-$base_distro
 files_root="$basedir/files"
 
@@ -40,11 +41,11 @@ fi
 
 mkdir -p logs
 
-"$podman" build -t godot-fedora:${img_version} -f Dockerfile.base . 2>&1 | tee logs/base.log
+"$podman" $podman_args build -t godot-fedora:${img_version} -f Dockerfile.base . 2>&1 | tee logs/base.log
 
 podman_build() {
   # You can add --no-cache as an option to podman_build below to rebuild all containers from scratch.
-  "$podman" build \
+  "$podman" $podman_args build \
     --build-arg img_version=${img_version} \
     -v "${files_root}":/root/files:z \
     -t godot-"$1:${img_version}" \
@@ -70,7 +71,7 @@ if [ ! -e "${files_root}"/MacOSX${APPLE_SDKV}.sdk.tar.xz ] || [ ! -e "${files_ro
 
   echo "Extracting Apple SDK packages. This will take a while."
   podman_build xcode
-  "$podman" run -it --rm \
+  "$podman" $podman_args run -it --rm \
     -v "${files_root}":/root/files:z \
     -e XCODE_SDKV="${XCODE_SDK}" \
     -e APPLE_SDKV="${APPLE_SDKV}" \
